@@ -106,6 +106,20 @@
   select { font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--borde); font-family: inherit; }
   .aviso { background: #fff8e1; border: 1px solid #f3d27a; border-radius: 10px; padding: 12px 16px; font-size: 14px; color: #6b5300; margin-top: 22px; }
   .resumen-inicio { color: var(--gris); font-size: 15px; }
+  /* Invitar a un café (Buy Me a Coffee) */
+  .cafe {
+    display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 14px 16px;
+    background: #fffbea; border: 1px solid #f3e3a0; border-radius: 12px;
+    color: #4a3b00; text-decoration: none; font-size: 15px; line-height: 1.35;
+  }
+  .cafe:hover { background: #fff6cc; }
+  .cafe-icono { font-size: 30px; flex: none; }
+  .cafe-texto { flex: 1; }
+  .cafe-texto b { color: #3a2e00; }
+  .cafe-btn {
+    flex: none; background: #ffdd00; color: #1f1a00; font-weight: 700; border-radius: 10px;
+    padding: 10px 16px; white-space: nowrap; box-shadow: 0 1px 0 rgba(0,0,0,.12);
+  }
 
   /* Pregunta */
   .barra { height: 8px; background: #e5eaf1; border-radius: 6px; overflow: hidden; margin-bottom: 18px; }
@@ -223,6 +237,9 @@
     .cifra .n { font-size: 24px; }
     #pResultados .fila .btn { flex: 1; padding: 12px 10px; font-size: 15px; }
     .aviso { font-size: 13px; }
+    .cafe { gap: 10px; padding: 12px; font-size: 14px; }
+    .cafe-icono { font-size: 26px; }
+    .cafe-btn { padding: 9px 12px; }
     footer { padding: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   }
 </style>
@@ -290,6 +307,13 @@
       <button class="btn btn-sec" id="btnMisFallos">📕 Practicar mis fallos (<span id="nFallosGuardados">0</span>)</button>
       <button class="btn btn-pri" id="btnEmpezar">Empezar test ▶</button>
     </div>
+
+    <!-- Se muestra solo si ENLACE_CAFE (en el código, más abajo) tiene una dirección -->
+    <a class="cafe oculto" id="enlaceCafe" target="_blank" rel="noopener">
+      <span class="cafe-icono">☕</span>
+      <span class="cafe-texto"><b>¿Te está ayudando el programa?</b><br>Invítame a un café y me ayudas a mantenerlo actualizado.</span>
+      <span class="cafe-btn">Invitar</span>
+    </a>
 
     <div class="aviso">
       ✅ Las respuestas de las preguntas 1 a 100 están comprobadas con las plantillas oficiales de corrección.
@@ -375,6 +399,8 @@
   "use strict";
   const LETRAS = ["A", "B", "C", "D"];
   const CLAVE_FALLOS = "testcap_fallos_v1";
+  // Página de Buy Me a Coffee. Vacío = no se muestra el botón del café.
+  const ENLACE_CAFE = "https://buymeacoffee.com/theninemac";
   const $ = (id) => document.getElementById(id);
 
   // ---------- Datos ----------
@@ -426,6 +452,10 @@
 
   // ---------- Inicio ----------
   function pintarInicio() {
+    if (ENLACE_CAFE) {
+      $("enlaceCafe").href = ENLACE_CAFE;
+      $("enlaceCafe").classList.remove("oculto");
+    }
     const cont = $("listaExamenes");
     cont.innerHTML = "";
     if (!examenes.length) {
