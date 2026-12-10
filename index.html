@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4e89">
+<title>Programa AVELINO CAP by TNM</title>
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="icon" type="image/svg+xml" href="icono.svg">
+<!-- Versión web instalable (iPhone: Safari > Compartir > Añadir a pantalla de inicio) -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AVELINO CAP">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root {
+    --azul: #1d4e89;
+    --azul-osc: #133a68;
+    --fondo: #eef2f7;
+    --verde: #1f9d55;
+    --verde-cl: #e3f6eb;
+    --rojo: #d64545;
+    --rojo-cl: #fde8e8;
+    --gris: #6b7280;
+    --borde: #d6dde8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--fondo);
+    color: #1f2937; min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    background: var(--azul); color: #fff; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .3px; }
+  header .info { font-size: 15px; opacity: .95; }
+  main { flex: 1; display: flex; justify-content: center; padding: 28px 16px; }
+  .tarjeta {
+    background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(20,40,80,.10);
+    width: 100%; max-width: 900px; padding: 32px 36px;
+  }
+  .oculto { display: none !important; }
+  h2 { margin-top: 0; color: var(--azul-osc); }
+  .btn {
+    border: none; border-radius: 10px; padding: 12px 26px; font-size: 17px; cursor: pointer;
+    font-family: inherit; font-weight: 600; transition: background .15s, transform .05s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-pri { background: var(--azul); color: #fff; }
+  .btn-pri:hover { background: var(--azul-osc); }
+  .btn-pri:disabled { background: #a7b6c9; cursor: default; }
+  .btn-sec { background: #e5eaf1; color: #1f2937; }
+  .btn-sec:hover { background: #d6dde8; }
+
+  /* Inicio */
+  .lista-examenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 4px 0 0; }
+  .lista-examenes label { white-space: nowrap; }
+  /* Botón que abre la ventana de exámenes */
+  .selector-examenes {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+    margin: 10px 0 22px; padding: 12px 16px; font: inherit; font-size: 16px; text-align: left; color: inherit;
+    background: #fafbfd; border: 1px solid var(--borde); border-radius: 10px; cursor: pointer;
+  }
+  .selector-examenes:hover { background: #f0f4fa; border-color: var(--azul); }
+  .selector-examenes .flecha { color: var(--azul); font-size: 14px; flex: none; }
+  .selector-examenes .det { color: var(--gris); font-size: 14px; }
+  /* Ventana de exámenes */
+  .modal {
+    position: fixed; inset: 0; z-index: 50; background: rgba(15,30,55,.45);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-caja {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 640px; max-height: 85vh;
+    display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.25);
+  }
+  .modal-cab {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 16px 20px; border-bottom: 1px solid var(--borde);
+  }
+  .modal-cab h3 { margin: 0; color: var(--azul-osc); font-size: 19px; }
+  .modal-cuerpo { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 20px 16px; }
+  .modal-pie {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 12px 20px; border-top: 1px solid var(--borde); color: var(--gris); font-size: 14px;
+  }
+  body.modal-abierto { overflow: hidden; }
+  .btn-peq { padding: 6px 14px; font-size: 14px; }
+  .grupo-anio { margin-top: 12px; }
+  .grupo-anio .anio {
+    display: flex; align-items: center; gap: 8px; padding: 4px 2px; cursor: pointer;
+    font-weight: 700; font-size: 16px; color: var(--azul-osc);
+  }
+  .lista-examenes label, .opciones-config label {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--borde);
+    border-radius: 10px; cursor: pointer; font-size: 16px; background: #fafbfd;
+  }
+  .lista-examenes label:hover, .opciones-config label:hover { background: #f0f4fa; }
+  .lista-examenes small { color: var(--gris); margin-left: auto; }
+  input[type=checkbox], input[type=radio] { width: 18px; height: 18px; accent-color: var(--azul); }
+  .opciones-config { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 22px; }
+  .fila { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  select { font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--borde); font-family: inherit; }
+  .aviso { background: #fff8e1; border: 1px solid #f3d27a; border-radius: 10px; padding: 12px 16px; font-size: 14px; color: #6b5300; margin-top: 22px; }
+  .resumen-inicio { color: var(--gris); font-size: 15px; }
+
+  /* Pregunta */
+  .barra { height: 8px; background: #e5eaf1; border-radius: 6px; overflow: hidden; margin-bottom: 18px; }
+  .barra > div { height: 100%; background: var(--azul); width: 0; transition: width .25s; }
+  .meta { display: flex; justify-content: space-between; color: var(--gris); font-size: 14px; margin-bottom: 10px; }
+  .enunciado { font-size: 22px; line-height: 1.45; font-weight: 600; margin: 6px 0 24px; }
+  .opcion {
+    display: flex; align-items: flex-start; gap: 14px; width: 100%; text-align: left;
+    background: #fff; border: 2px solid var(--borde); border-radius: 12px; padding: 14px 16px;
+    margin-bottom: 12px; font-size: 18px; line-height: 1.4; cursor: pointer; font-family: inherit; color: inherit;
+    transition: border-color .15s, background .15s;
+  }
+  .opcion:hover:not(:disabled) { border-color: var(--azul); background: #f4f8fd; }
+  .opcion:disabled { cursor: default; }
+  .letra {
+    flex: 0 0 34px; height: 34px; border-radius: 50%; background: #e5eaf1; display: flex;
+    align-items: center; justify-content: center; font-weight: 700; color: var(--azul-osc);
+  }
+  .opcion.correcta { border-color: var(--verde); background: var(--verde-cl); }
+  .opcion.correcta .letra { background: var(--verde); color: #fff; }
+  .opcion.incorrecta { border-color: var(--rojo); background: var(--rojo-cl); }
+  .opcion.incorrecta .letra { background: var(--rojo); color: #fff; }
+  .opcion.atenuada { opacity: .55; }
+  .feedback { border-radius: 12px; padding: 16px 20px; margin-top: 8px; font-size: 17px; line-height: 1.5; }
+  .feedback.ok { background: var(--verde-cl); border-left: 6px solid var(--verde); }
+  .feedback.mal { background: var(--rojo-cl); border-left: 6px solid var(--rojo); }
+  .feedback .titulo { font-weight: 700; font-size: 19px; margin-bottom: 6px; }
+  .feedback .ok-t { color: var(--verde); }
+  .feedback .mal-t { color: var(--rojo); }
+  .feedback .dudosa { margin-top: 8px; font-size: 14px; color: #7a5b00; }
+  .acciones { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 12px; }
+  .marcador { font-size: 15px; color: var(--gris); }
+  .marcador b.v { color: var(--verde); } .marcador b.r { color: var(--rojo); }
+  .atajos { font-size: 13px; color: var(--gris); text-align: center; margin-top: 14px; }
+
+  /* Resultados */
+  .nota-grande { font-size: 56px; font-weight: 700; text-align: center; margin: 8px 0; }
+  .veredicto { text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 18px; }
+  .cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 26px; }
+  .cifra { background: #f4f7fb; border-radius: 12px; padding: 14px; text-align: center; }
+  .cifra .n { font-size: 28px; font-weight: 700; }
+  .cifra .t { font-size: 14px; color: var(--gris); }
+  .fallos-lista { margin-top: 24px; }
+  .fallo-item { border: 1px solid var(--borde); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; font-size: 15px; }
+  .fallo-item .q { font-weight: 600; margin-bottom: 6px; }
+  .fallo-item .tu { color: var(--rojo); }
+  .fallo-item .ok { color: var(--verde); }
+  .centro { text-align: center; }
+  header h1 { font-size: 22px; font-weight: 700; }
+  header h1 { display: flex; align-items: center; gap: 10px; }
+  .logo-hdr { width: 36px; height: 36px; }
+  .logo-grande { width: 110px; height: 110px; display: block; margin: 0 auto 8px; filter: drop-shadow(0 4px 8px rgba(20,40,80,.25)); }
+  header .by { font-size: 14px; font-weight: 600; opacity: .85; margin-left: 6px; }
+  .marca { text-align: center; margin-bottom: 22px; }
+  .marca .t1 { font-size: 30px; font-weight: 800; color: var(--azul-osc); letter-spacing: .5px; }
+  .marca .t2 { font-size: 15px; color: var(--gris); margin-top: 2px; }
+  .marca-mini { text-align: right; font-size: 12px; color: #9aa5b5; margin-top: 10px; font-weight: 600; }
+  footer { text-align: center; padding: 12px; font-size: 13px; color: #7d8898; }
+  footer b { color: var(--azul-osc); }
+  /* Instalado en la pantalla de inicio del iPhone/iPad: no tapar la barra de estado ni la barra inferior */
+  header { padding-top: max(14px, env(safe-area-inset-top)); }
+  footer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+
+  /* ---------- Pantallas táctiles y móviles ---------- */
+  @media (hover: none) {
+    .opcion:hover:not(:disabled) { border-color: var(--borde); background: #fff; }
+    .lista-examenes label:hover, .opciones-config label:hover { background: #fafbfd; }
+    .atajos { display: none; }
+  }
+  @media (max-width: 640px) {
+    body { -webkit-tap-highlight-color: transparent; }
+    header { padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); }
+    header h1 { font-size: 17px; gap: 8px; }
+    header .by { font-size: 12px; }
+    header .info { display: none; }
+    .logo-hdr { width: 28px; height: 28px; }
+    main { padding: 10px 8px; }
+    .tarjeta { padding: 18px 14px; border-radius: 12px; }
+    .marca { margin-bottom: 14px; }
+    .marca .t1 { font-size: 23px; }
+    .marca .t2 { font-size: 13px; }
+    .logo-grande { width: 76px; height: 76px; }
+    h2 { font-size: 20px; }
+    .lista-examenes { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lista-examenes label { padding: 10px; font-size: 14px; gap: 6px; }
+    .lista-examenes small { display: none; }
+    .modal { padding: 0; align-items: flex-end; }
+    .modal-caja { max-width: none; max-height: 88vh; border-radius: 16px 16px 0 0; }
+    .modal-cab { padding: 14px 16px; }
+    .modal-cuerpo { padding: 4px 14px 14px; }
+    .modal-pie { padding: 10px 16px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    .modal-pie .btn { padding: 12px 22px; }
+    .opciones-config { grid-template-columns: 1fr; gap: 8px; }
+    .opciones-config label { font-size: 15px; padding: 12px; }
+    .fila select { flex: 1; }
+    .resumen-inicio { width: 100%; }
+    #btnEmpezar, #btnMisFallos { width: 100%; padding: 14px; }
+    #btnEmpezar { order: -1; }
+    .enunciado { font-size: 18px; margin: 4px 0 16px; }
+    .meta { font-size: 12px; flex-direction: column; gap: 2px; }
+    .opcion { font-size: 16px; padding: 12px; gap: 10px; margin-bottom: 10px; }
+    .letra { flex-basis: 30px; height: 30px; }
+    .feedback { font-size: 15px; padding: 12px 14px; }
+    .feedback .titulo { font-size: 17px; }
+    .acciones {
+      position: sticky; bottom: 0; background: #fff; margin: 16px -14px -18px; padding: 10px 14px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--borde);
+      border-radius: 0 0 12px 12px;
+    }
+    .acciones .btn { padding: 12px 14px; font-size: 15px; }
+    .marca-mini { display: none; }
+    .nota-grande { font-size: 44px; }
+    .veredicto { font-size: 21px; }
+    .cifras { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cifra .n { font-size: 24px; }
+    #pResultados .fila .btn { flex: 1; padding: 12px 10px; font-size: 15px; }
+    .aviso { font-size: 13px; }
+    footer { padding: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="icono.svg" alt="" class="logo-hdr"> Programa AVELINO CAP <span class="by">by TNM</span></h1>
+  <div class="info" id="hdrInfo"></div>
+</header>
+
+<main>
+  <!-- PANTALLA INICIO -->
+  <section class="tarjeta" id="pInicio">
+    <div class="marca">
+      <img src="icono.svg" alt="" class="logo-grande">
+      <div class="t1">Programa AVELINO CAP</div>
+      <div class="t2">by TNM · Preparación del examen CAP de Mercancías</div>
+    </div>
+    <h2>Configura tu test</h2>
+
+    <strong>Exámenes a incluir:</strong>
+    <button type="button" class="selector-examenes" id="btnElegirExamenes" aria-haspopup="dialog">
+      <span id="txtExamenes">Todos</span><span class="flecha">Cambiar ▾</span>
+    </button>
+
+    <!-- Ventana para elegir exámenes -->
+    <div class="modal oculto" id="modalExamenes" role="dialog" aria-modal="true" aria-labelledby="tituloModalEx">
+      <div class="modal-caja">
+        <div class="modal-cab">
+          <h3 id="tituloModalEx">Exámenes a incluir</h3>
+          <span>
+            <button type="button" class="btn btn-sec btn-peq" id="btnTodos">Todos</button>
+            <button type="button" class="btn btn-sec btn-peq" id="btnNinguno">Ninguno</button>
+          </span>
+        </div>
+        <div class="modal-cuerpo" id="listaExamenes"></div>
+        <div class="modal-pie">
+          <span id="resumenModal"></span>
+          <button type="button" class="btn btn-pri" id="btnCerrarExamenes">Aceptar</button>
+        </div>
+      </div>
+    </div>
+
+    <strong>Opciones:</strong>
+    <div class="opciones-config">
+      <label><input type="checkbox" id="optMezclar" checked> Mezclar el orden de las preguntas</label>
+      <label><input type="checkbox" id="optMezclarResp"> Mezclar el orden de las respuestas</label>
+      <label><input type="checkbox" id="optReserva" checked> Incluir preguntas de reserva</label>
+      <label><input type="checkbox" id="optSinRepes" checked> Quitar preguntas repetidas entre exámenes</label>
+    </div>
+
+    <div class="fila">
+      <strong>Número de preguntas:</strong>
+      <select id="optNum">
+        <option value="10">10</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+        <option value="100" selected>100 (como el examen real)</option>
+        <option value="0">Todas</option>
+      </select>
+      <span class="resumen-inicio" id="resumenInicio"></span>
+    </div>
+
+    <div class="fila" style="margin-top:26px; justify-content:space-between">
+      <button class="btn btn-sec" id="btnMisFallos">📕 Practicar mis fallos (<span id="nFallosGuardados">0</span>)</button>
+      <button class="btn btn-pri" id="btnEmpezar">Empezar test ▶</button>
+    </div>
+
+    <div class="aviso">
+      ✅ Las respuestas de las preguntas 1 a 100 están comprobadas con las plantillas oficiales de corrección.
+      Las preguntas de reserva (101-103) no tienen plantilla oficial: su respuesta, igual que todas las explicaciones,
+      se ha elaborado a partir de la normativa y los manuales del CAP. Las preguntas marcadas como <b>dudosas</b> conviene contrastarlas con el temario.
+    </div>
+  </section>
+
+  <!-- PANTALLA PREGUNTA -->
+  <section class="tarjeta oculto" id="pPregunta">
+    <div class="barra"><div id="barraProg"></div></div>
+    <div class="meta">
+      <span id="metaNum"></span>
+      <span id="metaOrigen"></span>
+    </div>
+    <div class="enunciado" id="enunciado"></div>
+    <div id="opciones"></div>
+    <div id="feedback"></div>
+    <div class="acciones">
+      <button class="btn btn-sec" id="btnSalir">✖ Terminar</button>
+      <span class="marcador" id="marcador"></span>
+      <button class="btn btn-pri" id="btnSiguiente" disabled>Siguiente ▶</button>
+    </div>
+    <div class="atajos">Atajos de teclado: <b>A B C D</b> (o 1-4) para responder · <b>Enter</b> o <b>→</b> para pasar a la siguiente</div>
+    <div class="marca-mini">Programa AVELINO CAP by TNM</div>
+  </section>
+
+  <!-- PANTALLA RESULTADOS -->
+  <section class="tarjeta oculto" id="pResultados">
+    <div class="marca">
+      <div class="t1">Programa AVELINO CAP</div>
+      <div class="t2">by TNM</div>
+    </div>
+    <h2 class="centro">Resultado</h2>
+    <div class="nota-grande" id="resNota"></div>
+    <div class="veredicto" id="resVeredicto"></div>
+    <div class="cifras">
+      <div class="cifra"><div class="n" id="resTotal"></div><div class="t">Preguntas</div></div>
+      <div class="cifra"><div class="n" style="color:var(--verde)" id="resAciertos"></div><div class="t">Aciertos</div></div>
+      <div class="cifra"><div class="n" style="color:var(--rojo)" id="resFallos"></div><div class="t">Fallos</div></div>
+      <div class="cifra"><div class="n" id="resBlanco"></div><div class="t">Sin contestar</div></div>
+    </div>
+    <p class="centro" style="color:var(--gris);font-size:14px">
+      Nota orientativa calculada como en el examen CAP: cada acierto suma 1 punto y cada fallo resta 0,5.
+      Se aprueba con el 50 % de la puntuación máxima.
+    </p>
+    <div class="fila" style="justify-content:center; margin-top:18px">
+      <button class="btn btn-sec" id="btnRepasar">🔁 Repetir las falladas</button>
+      <button class="btn btn-pri" id="btnVolver">🏠 Volver al inicio</button>
+    </div>
+    <div class="fallos-lista" id="listaFallos"></div>
+  </section>
+</main>
+<footer><b>Programa AVELINO CAP</b> by TNM</footer>
+
+<!-- Bancos de preguntas: un archivo por examen en la carpeta "datos" -->
+<script src="datos/2023-03-24.js"></script>
+<script src="datos/2023-05-17.js"></script>
+<script src="datos/2023-07-14.js"></script>
+<script src="datos/2023-09-15.js"></script>
+<script src="datos/2023-11-15.js"></script>
+<script src="datos/2024-01-19.js"></script>
+<script src="datos/2024-03-22.js"></script>
+<script src="datos/2024-05-22.js"></script>
+<script src="datos/2024-07-12.js"></script>
+<script src="datos/2024-09-20.js"></script>
+<script src="datos/2024-11-13.js"></script>
+<script src="datos/2025-01-24.js"></script>
+<script src="datos/2025-03-21.js"></script>
+<script src="datos/2025-05-14.js"></script>
+<script src="datos/2025-07-18.js"></script>
+<script src="datos/2025-09-19.js"></script>
+<script src="datos/2025-11-12.js"></script>
+<script src="datos/2026-01-23.js"></script>
+<script src="datos/2026-03-20.js"></script>
+<script src="datos/2026-05-22.js"></script>
+<script src="datos/2026-07-17.js"></script>
+<script src="datos/2026-09-18.js"></script>
+<script src="datos/2026-11-13.js"></script>
+
+<script>
+(function () {
+  "use strict";
+  const LETRAS = ["A", "B", "C", "D"];
+  const CLAVE_FALLOS = "testcap_fallos_v1";
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- Datos ----------
+  const examenes = (window.EXAMENES || []).slice().sort((a, b) => a.id.localeCompare(b.id));
+  const todas = [];
+  examenes.forEach((ex) => {
+    ex.preguntas.forEach((p) => {
+      todas.push(Object.assign({}, p, { examenId: ex.id, examenTitulo: ex.titulo, uid: ex.id + "#" + p.num }));
+    });
+  });
+  const porUid = new Map(todas.map((p) => [p.uid, p]));
+
+  const normaliza = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+  const firma = (p) => normaliza(p.enunciado) + "|" + p.opciones.map(normaliza).join("|");
+
+  function mezclar(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Las opciones que se refieren a otras ("A y B", "todas las anteriores"...) no se pueden reordenar
+  function sePuedeMezclarResp(p) {
+    return !p.opciones.some((o) => /respuestas?\s+[abcd]\b|anterior|todas las respuestas|ninguna (de las )?respuesta|ninguna es correcta/i.test(o));
+  }
+
+  // ---------- Fallos guardados ----------
+  function leerFallos() {
+    try { return new Set(JSON.parse(localStorage.getItem(CLAVE_FALLOS) || "[]")); } catch (e) { return new Set(); }
+  }
+  function guardarFallos(set) {
+    try { localStorage.setItem(CLAVE_FALLOS, JSON.stringify([...set])); } catch (e) {}
+  }
+  function actualizarContadorFallos() {
+    const n = [...leerFallos()].filter((u) => porUid.has(u)).length;
+    $("nFallosGuardados").textContent = n;
+    $("btnMisFallos").disabled = n === 0;
+  }
+
+  // ---------- Pantallas ----------
+  function mostrar(id) {
+    ["pInicio", "pPregunta", "pResultados"].forEach((s) => $(s).classList.toggle("oculto", s !== id));
+    window.scrollTo(0, 0);
+    sincronizarAtras();
+  }
+
+  // ---------- Inicio ----------
+  function pintarInicio() {
+    const cont = $("listaExamenes");
+    cont.innerHTML = "";
+    if (!examenes.length) {
+      cont.innerHTML = "<p>No se ha encontrado ningún banco de preguntas en la carpeta <b>datos</b>.</p>";
+      $("btnEmpezar").disabled = true;
+      return;
+    }
+    // Agrupados por año (el más reciente primero), con una casilla para marcar el año entero
+    const anios = [...new Set(examenes.map((ex) => ex.id.slice(0, 4)))].reverse();
+    anios.forEach((anio) => {
+      const grupo = document.createElement("div");
+      grupo.className = "grupo-anio";
+      grupo.innerHTML = `<label class="anio"><input type="checkbox" data-anio="${anio}" checked> ${anio}</label><div class="lista-examenes"></div>`;
+      const lista = grupo.lastChild;
+      examenes.filter((ex) => ex.id.slice(0, 4) === anio).forEach((ex) => {
+        const lbl = document.createElement("label");
+        const nombre = ex.titulo.replace(/\s*(de\s+)?\d{4}$/, "");
+        lbl.innerHTML = `<input type="checkbox" value="${ex.id}" checked> <span>${nombre}</span> <small>${ex.preguntas.length} preg.</small>`;
+        lista.appendChild(lbl);
+      });
+      cont.appendChild(grupo);
+    });
+    cont.addEventListener("change", (e) => {
+      const anio = e.target.dataset.anio;
+      if (anio) e.target.closest(".grupo-anio").querySelectorAll("input[value]").forEach((i) => i.checked = e.target.checked);
+      actualizarResumen();
+    });
+    actualizarResumen();
+    actualizarContadorFallos();
+    $("hdrInfo").textContent = `${todas.length} preguntas en ${examenes.length} exámenes`;
+  }
+
+  function seleccionarPool() {
+    const ids = new Set([...document.querySelectorAll("#listaExamenes input[value]:checked")].map((i) => i.value));
+    let pool = todas.filter((p) => ids.has(p.examenId));
+    if (!$("optReserva").checked) pool = pool.filter((p) => !p.reserva);
+    if ($("optSinRepes").checked) {
+      const vistos = new Set();
+      pool = pool.filter((p) => { const f = firma(p); if (vistos.has(f)) return false; vistos.add(f); return true; });
+    }
+    return pool;
+  }
+
+  function actualizarResumen() {
+    const n = seleccionarPool().length;
+    $("resumenInicio").textContent = `(${n} preguntas disponibles)`;
+    $("btnEmpezar").disabled = n === 0;
+    actualizarTextoExamenes(n);
+  }
+
+  // Texto del botón de exámenes y estado de las casillas de cada año
+  function actualizarTextoExamenes(nPreg) {
+    document.querySelectorAll("#listaExamenes .grupo-anio").forEach((g) => {
+      const cajas = [...g.querySelectorAll("input[value]")];
+      const marcadas = cajas.filter((i) => i.checked).length;
+      const anio = g.querySelector("input[data-anio]");
+      anio.checked = marcadas === cajas.length;
+      anio.indeterminate = marcadas > 0 && marcadas < cajas.length;
+    });
+    const sel = [...document.querySelectorAll("#listaExamenes input[value]:checked")];
+    const total = examenes.length;
+    let txt;
+    if (sel.length === total) txt = `Todos los exámenes (${total})`;
+    else if (sel.length === 0) txt = "Ningún examen seleccionado";
+    else if (sel.length <= 2) txt = sel.map((i) => examenes.find((ex) => ex.id === i.value).titulo).join(" y ");
+    else txt = `${sel.length} de ${total} exámenes`;
+    $("txtExamenes").innerHTML = "";
+    $("txtExamenes").append(txt);
+    if (sel.length && sel.length < total && sel.length > 2) {
+      const det = document.createElement("span");
+      det.className = "det";
+      det.textContent = " · " + [...new Set(sel.map((i) => i.value.slice(0, 4)))].join(", ");
+      $("txtExamenes").appendChild(det);
+    }
+    $("resumenModal").textContent = `${sel.length} de ${total} exámenes · ${nPreg} preguntas`;
+  }
+
+  function abrirExamenes() {
+    $("modalExamenes").classList.remove("oculto");
+    document.body.classList.add("modal-abierto");
+    $("btnCerrarExamenes").focus();
+    sincronizarAtras();
+  }
+  function cerrarExamenes() {
+    $("modalExamenes").classList.add("oculto");
+    document.body.classList.remove("modal-abierto");
+    $("btnElegirExamenes").focus();
+    sincronizarAtras();
+  }
+  const examenesAbierto = () => !$("modalExamenes").classList.contains("oculto");
+
+  // ---------- Test ----------
+  let test = null;
+
+  function prepararPregunta(p) {
+    let orden = [0, 1, 2, 3];
+    if ($("optMezclarResp").checked && sePuedeMezclarResp(p)) orden = mezclar(orden);
+    return { p, orden, respuesta: null };
+  }
+
+  function empezar(lista, titulo) {
+    if (!lista.length) return;
+    test = { items: lista.map(prepararPregunta), idx: 0, aciertos: 0, fallos: 0, titulo };
+    mostrar("pPregunta");
+    pintarPregunta();
+  }
+
+  function pintarPregunta() {
+    const it = test.items[test.idx];
+    const p = it.p;
+    const total = test.items.length;
+    $("barraProg").style.width = (test.idx / total * 100) + "%";
+    $("metaNum").textContent = `Pregunta ${test.idx + 1} de ${total}`;
+    $("metaOrigen").textContent = `Examen ${p.examenTitulo} · nº ${p.num}${p.reserva ? " (reserva)" : ""}`;
+    $("enunciado").textContent = p.enunciado;
+    const cont = $("opciones");
+    cont.innerHTML = "";
+    it.orden.forEach((origIdx, pos) => {
+      const b = document.createElement("button");
+      b.className = "opcion";
+      b.dataset.orig = origIdx;
+      b.innerHTML = `<span class="letra">${LETRAS[pos]}</span><span></span>`;
+      b.lastChild.textContent = p.opciones[origIdx];
+      b.addEventListener("click", () => responder(origIdx));
+      cont.appendChild(b);
+    });
+    $("feedback").innerHTML = "";
+    $("btnSiguiente").disabled = true;
+    $("btnSiguiente").textContent = test.idx === total - 1 ? "Ver resultado ▶" : "Siguiente ▶";
+    pintarMarcador();
+  }
+
+  function pintarMarcador() {
+    $("marcador").innerHTML = `✔ <b class="v">${test.aciertos}</b> &nbsp; ✖ <b class="r">${test.fallos}</b>`;
+  }
+
+  function responder(origIdx) {
+    const it = test.items[test.idx];
+    if (it.respuesta !== null) return;
+    it.respuesta = origIdx;
+    const p = it.p;
+    const ok = origIdx === p.correcta;
+    const fallos = leerFallos();
+    if (ok) { test.aciertos++; fallos.delete(p.uid); }
+    else { test.fallos++; fallos.add(p.uid); }
+    guardarFallos(fallos);
+
+    const letraDe = (orig) => LETRAS[it.orden.indexOf(orig)];
+    document.querySelectorAll("#opciones .opcion").forEach((b) => {
+      const o = Number(b.dataset.orig);
+      b.disabled = true;
+      if (o === p.correcta) b.classList.add("correcta");
+      else if (o === origIdx) b.classList.add("incorrecta");
+      else b.classList.add("atenuada");
+    });
+
+    const fb = document.createElement("div");
+    fb.className = "feedback " + (ok ? "ok" : "mal");
+    const tit = document.createElement("div");
+    tit.className = "titulo " + (ok ? "ok-t" : "mal-t");
+    tit.textContent = ok ? "✔ ¡Correcto!" : "✖ Incorrecto";
+    fb.appendChild(tit);
+    if (!ok) {
+      const d = document.createElement("div");
+      d.innerHTML = `Has marcado la <b>${letraDe(origIdx)}</b>. La respuesta correcta es la <b>${letraDe(p.correcta)}</b>: `;
+      const t = document.createElement("i"); t.textContent = p.opciones[p.correcta];
+      d.appendChild(t);
+      d.style.marginBottom = "8px";
+      fb.appendChild(d);
+    }
+    const ex = document.createElement("div");
+    ex.innerHTML = "<b>Explicación:</b> ";
+    ex.appendChild(document.createTextNode(p.explicacion));
+    fb.appendChild(ex);
+    if (p.dudosa) {
+      const du = document.createElement("div");
+      du.className = "dudosa";
+      du.textContent = "⚠ Respuesta marcada como dudosa: conviene contrastarla con el temario.";
+      fb.appendChild(du);
+    }
+    $("feedback").appendChild(fb);
+    $("btnSiguiente").disabled = false;
+    if (window.matchMedia("(hover: none)").matches) fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    else $("btnSiguiente").focus();
+    pintarMarcador();
+  }
+
+  function siguiente() {
+    if (!test || test.items[test.idx].respuesta === null) return;
+    if (test.idx < test.items.length - 1) { test.idx++; pintarPregunta(); }
+    else terminar();
+  }
+
+  function terminar() {
+    const total = test.items.length;
+    const blanco = test.items.filter((i) => i.respuesta === null).length;
+    const puntos = Math.max(0, test.aciertos - test.fallos * 0.5);
+    const pct = puntos / total * 100;
+    $("resNota").textContent = pct.toFixed(0) + " %";
+    $("resNota").style.color = pct >= 50 ? "var(--verde)" : "var(--rojo)";
+    $("resVeredicto").textContent = pct >= 50 ? "🎉 ¡APTO!" : "NO APTO";
+    $("resVeredicto").style.color = pct >= 50 ? "var(--verde)" : "var(--rojo)";
+    $("resTotal").textContent = total;
+    $("resAciertos").textContent = test.aciertos;
+    $("resFallos").textContent = test.fallos;
+    $("resBlanco").textContent = blanco;
+
+    const falladas = test.items.filter((i) => i.respuesta !== null && i.respuesta !== i.p.correcta);
+    $("btnRepasar").disabled = falladas.length === 0;
+    const lista = $("listaFallos");
+    lista.innerHTML = falladas.length ? "<h3>Preguntas falladas</h3>" : "";
+    falladas.forEach((i) => {
+      const d = document.createElement("div");
+      d.className = "fallo-item";
+      const q = document.createElement("div"); q.className = "q"; q.textContent = i.p.enunciado; d.appendChild(q);
+      const tu = document.createElement("div"); tu.className = "tu"; tu.textContent = "✖ Tu respuesta: " + i.p.opciones[i.respuesta]; d.appendChild(tu);
+      const ok = document.createElement("div"); ok.className = "ok"; ok.textContent = "✔ Correcta: " + i.p.opciones[i.p.correcta]; d.appendChild(ok);
+      const ex = document.createElement("div"); ex.style.marginTop = "4px"; ex.textContent = i.p.explicacion; d.appendChild(ex);
+      lista.appendChild(d);
+    });
+    test.falladas = falladas.map((i) => i.p);
+    mostrar("pResultados");
+    actualizarContadorFallos();
+  }
+
+  // ---------- Eventos ----------
+  $("btnTodos").onclick = () => { document.querySelectorAll("#listaExamenes input").forEach((i) => i.checked = true); actualizarResumen(); };
+  $("btnNinguno").onclick = () => { document.querySelectorAll("#listaExamenes input").forEach((i) => i.checked = false); actualizarResumen(); };
+  ["optReserva", "optSinRepes"].forEach((id) => $(id).addEventListener("change", actualizarResumen));
+  $("btnElegirExamenes").onclick = abrirExamenes;
+  $("btnCerrarExamenes").onclick = cerrarExamenes;
+  $("modalExamenes").addEventListener("click", (e) => { if (e.target === $("modalExamenes")) cerrarExamenes(); });
+
+  $("btnEmpezar").onclick = () => {
+    let pool = seleccionarPool();
+    if ($("optMezclar").checked) pool = mezclar(pool);
+    const n = Number($("optNum").value);
+    if (n > 0) pool = pool.slice(0, n);
+    empezar(pool);
+  };
+  $("btnMisFallos").onclick = () => {
+    let lista = [...leerFallos()].map((u) => porUid.get(u)).filter(Boolean);
+    if ($("optMezclar").checked) lista = mezclar(lista);
+    empezar(lista);
+  };
+  $("btnSiguiente").onclick = siguiente;
+  $("btnSalir").onclick = () => { if (confirm("¿Terminar el test y ver el resultado?")) terminar(); };
+  $("btnVolver").onclick = () => { mostrar("pInicio"); actualizarResumen(); };
+  $("btnRepasar").onclick = () => empezar(mezclar(test.falladas));
+
+  document.addEventListener("keydown", (e) => {
+    if (examenesAbierto()) { if (e.key === "Escape") cerrarExamenes(); return; }
+    if ($("pPregunta").classList.contains("oculto") || !test) return;
+    const k = e.key.toUpperCase();
+    let pos = LETRAS.indexOf(k);
+    if (pos < 0 && ["1", "2", "3", "4"].includes(k)) pos = Number(k) - 1;
+    if (pos >= 0 && test.items[test.idx].respuesta === null) {
+      responder(test.items[test.idx].orden[pos]);
+      e.preventDefault();
+    } else if (e.key === "Enter" || e.key === "ArrowRight") {
+      siguiente();
+      e.preventDefault();
+    }
+  });
+
+  // Botón "atrás" de Android (lo llama la app del móvil). Devuelve true si lo ha gestionado.
+  window.atrasMovil = function () {
+    if (examenesAbierto()) { cerrarExamenes(); return true; }
+    if (!$("pPregunta").classList.contains("oculto")) { $("btnSalir").click(); return true; }
+    if (!$("pResultados").classList.contains("oculto")) { $("btnVolver").click(); return true; }
+    return false;
+  };
+
+  // ---------- Botón "atrás" en la versión web (Android / iPhone) ----------
+  // El APK llama directamente a atrasMovil(). En la web el botón atrás del móvil va al historial
+  // del navegador, así que mientras haya algo que "cerrar" (test, resultado o ventana de exámenes)
+  // se deja una entrada extra en el historial y, al volver atrás, se llama a atrasMovil().
+  // Así la app no se cierra en mitad de un test. En el PC y en el APK (archivo local) no hace nada.
+  const esWeb = location.protocol.indexOf("http") === 0;
+  let guardia = false, ignorarPop = false;
+  const necesitaGuardia = () => examenesAbierto() || $("pInicio").classList.contains("oculto");
+  function sincronizarAtras() {
+    if (!esWeb) return;
+    if (necesitaGuardia() && !guardia) {
+      history.pushState({ avelinoCap: true }, "");
+      guardia = true;
+    } else if (!necesitaGuardia() && guardia) {
+      // Se ha vuelto al inicio con los botones de la app: se quita la entrada extra
+      guardia = false;
+      ignorarPop = true;
+      history.back();
+    }
+  }
+  if (esWeb) {
+    window.addEventListener("popstate", () => {
+      if (ignorarPop) { ignorarPop = false; return; }
+      guardia = false;
+      window.atrasMovil();
+      sincronizarAtras(); // p. ej. si se cancela "¿Terminar el test?", se vuelve a poner
+    });
+    // Si se recarga la página estando en una entrada extra, se descarta
+    if (history.state && history.state.avelinoCap) { ignorarPop = true; history.back(); }
+  }
+
+  pintarInicio();
+})();
+</script>
+<script>
+  // Versión web (iPhone/PWA): permite usar el programa sin conexión.
+  // En el PC y en el APK se abre como archivo local y esto no hace nada.
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+</script>
+</body>
+</html>

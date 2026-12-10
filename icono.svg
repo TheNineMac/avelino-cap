@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f6fc0"/>
+      <stop offset="1" stop-color="#133a68"/>
+    </linearGradient>
+    <linearGradient id="cabina" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7a3d"/>
+      <stop offset="1" stop-color="#e2461b"/>
+    </linearGradient>
+    <linearGradient id="remolque" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dfe7f1"/>
+    </linearGradient>
+  </defs>
+  <!-- fondo redondeado -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#fondo)"/>
+  <!-- carretera -->
+  <rect x="8" y="190" width="240" height="14" fill="#0d2a4d" opacity=".55"/>
+  <rect x="30" y="195" width="34" height="4" rx="2" fill="#ffd34d"/>
+  <rect x="112" y="195" width="34" height="4" rx="2" fill="#ffd34d"/>
+  <rect x="194" y="195" width="34" height="4" rx="2" fill="#ffd34d"/>
+  <!-- remolque -->
+  <rect x="26" y="72" width="134" height="96" rx="10" fill="url(#remolque)"/>
+  <rect x="26" y="152" width="134" height="16" rx="4" fill="#b8c6d8"/>
+  <text x="93" y="132" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="46" fill="#1d4e89">CAP</text>
+  <!-- cabina -->
+  <path d="M166 96 h42 c6 0 10 3 13 8 l17 30 c2 4 3 7 3 11 v23 h-75 z" fill="url(#cabina)"/>
+  <path d="M178 106 h28 c3 0 5 1 6 3 l13 24 h-47 z" fill="#bfe3ff"/>
+  <rect x="166" y="160" width="75" height="8" rx="3" fill="#b2330f"/>
+  <rect x="232" y="146" width="9" height="8" rx="2" fill="#ffe680"/>
+  <!-- ruedas -->
+  <g fill="#1b1f27">
+    <circle cx="58" cy="176" r="19"/>
+    <circle cx="124" cy="176" r="19"/>
+    <circle cx="210" cy="176" r="19"/>
+  </g>
+  <g fill="#c9d3df">
+    <circle cx="58" cy="176" r="8"/>
+    <circle cx="124" cy="176" r="8"/>
+    <circle cx="210" cy="176" r="8"/>
+  </g>
+</svg>
